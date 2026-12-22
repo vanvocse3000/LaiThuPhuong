@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Trái Tim 144 Ngôn Ngữ — TPhun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&family=Noto+Sans:wght@400;500&family=Noto+Sans+Arabic:wght@400;500&family=Noto+Sans+Armenian:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;500&family=Noto+Sans+Georgian:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Sans+Gurmukhi:wght@400;500&family=Noto+Sans+Hebrew:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+Khmer:wght@400;500&family=Noto+Sans+Lao:wght@400;500&family=Noto+Sans+Myanmar:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+Sinhala:wght@400;500&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Thai:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030103;
+      --accent: #ff4d79;
+      --accent-soft: #ff99b4;
+      --glass: rgba(18, 7, 14, 0.72);
+      --glass-border: rgba(255, 102, 140, 0.28);
+      --text: #fff3f6;
+      --text-muted: rgba(255, 214, 226, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Quicksand", "Noto Sans", system-ui, -apple-system, sans-serif;
+    }
+
+    canvas#scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+      cursor: default;
+    }
+
+    /* Subtle top toolbar */
+    .toolbar {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      max-width: calc(100vw - 24px);
+      z-index: 20;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font: 600 13px/1 "Quicksand", system-ui, sans-serif;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(54, 16, 36, 0.84);
+      border-color: rgba(255, 132, 164, 0.58);
+      box-shadow: 0 0 14px rgba(255, 64, 112, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn.active {
+      background: rgba(255, 61, 110, 0.26);
+      border-color: rgba(255, 128, 160, 0.72);
+      color: #fff;
+    }
+
+    .btn-icon {
+      padding: 7px 10px;
+      min-width: 34px;
+      justify-content: center;
+    }
+
+    /* Subtle footer hint */
+    .hint {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 204, 218, 0.56);
+      background: rgba(12, 4, 9, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100vw - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 15;
+      transition: opacity 0.4s ease;
+    }
+
+    .brand-badge {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 102, 140, 0.2);
+      background: rgba(14, 5, 10, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 210, 224, 0.78);
+      letter-spacing: 0.2px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    @media (max-width: 600px) {
+      .brand-badge {
+        display: none;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+      .btn-icon {
+        padding: 6px 9px;
+      }
+    }
+
+    /* Floating hover/tap tooltip */
+    .tooltip {
+      position: fixed;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      z-index: 30;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(24, 7, 16, 0.92);
+      border: 1px solid rgba(255, 128, 160, 0.52);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 51, 102, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      min-width: 140px;
+      max-width: min(290px, calc(100vw - 24px));
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip .tt-lang {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-soft);
+      margin-bottom: 3px;
+    }
+
+    .tooltip .tt-native {
+      font-family: "Noto Sans", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR",
+                   "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", "Noto Sans Bengali",
+                   "Noto Sans Tamil", "Noto Sans Sinhala", "Noto Sans Thai", "Noto Sans Lao",
+                   "Noto Sans Khmer", "Noto Sans Myanmar", "Noto Sans Georgian", "Noto Sans Armenian",
+                   "Noto Sans Ethiopic", "Noto Sans Gurmukhi", "Noto Sans Gujarati", system-ui, sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .tooltip .tt-romaji {
+      margin-top: 2px;
+      font-size: 12px;
+      color: rgba(255, 224, 232, 0.78);
+      font-style: italic;
+    }
+
+    /* Customization Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 0, 3, 0.45);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      height: 100dvh;
+      width: min(370px, 100vw);
+      background: rgba(13, 4, 10, 0.94);
+      border-left: 1px solid rgba(255, 102, 140, 0.28);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 50;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 102, 140, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-scroll {
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+    }
+
+    .drawer-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 92, 138, 0.35);
+      border-radius: 999px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-soft);
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .text-input {
+      width: 100%;
+      border: 1px solid rgba(255, 112, 148, 0.32);
+      background: rgba(34, 10, 22, 0.72);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font: 600 14px "Quicksand", system-ui, sans-serif;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .text-input:focus {
+      border-color: rgba(255, 128, 160, 0.8);
+      box-shadow: 0 0 0 3px rgba(255, 77, 121, 0.18);
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .seg.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg button {
+      border: 1px solid rgba(255, 112, 148, 0.25);
+      background: rgba(30, 10, 20, 0.65);
+      color: rgba(255, 220, 230, 0.82);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font: 600 12px "Quicksand", system-ui, sans-serif;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg button.active {
+      background: rgba(255, 61, 110, 0.28);
+      border-color: rgba(255, 132, 164, 0.78);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 51, 102, 0.22);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 232, 238, 0.9);
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: #ff3b6b;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .share-box {
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(34, 9, 22, 0.56);
+      border: 1px dashed rgba(255, 112, 148, 0.34);
+      margin-bottom: 16px;
+    }
+
+    .share-box .share-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 7px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      justify-content: center;
+      padding: 9px 14px;
+      background: linear-gradient(135deg, #e11d48, #ff4d79);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f43f5e, #ff668e);
+    }
+
+    .lang-list-wrap {
+      border-top: 1px solid rgba(255, 102, 140, 0.16);
+      padding-top: 14px;
+    }
+
+    .lang-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    .lang-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 9px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .lang-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .lang-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 92, 138, 0.32);
+      border-radius: 999px;
+    }
+
+    .lang-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 112, 148, 0.12);
+      background: rgba(28, 8, 18, 0.52);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .lang-item:hover,
+    .lang-item.selected {
+      background: rgba(255, 61, 110, 0.22);
+      border-color: rgba(255, 132, 164, 0.58);
+    }
+
+    .lang-item .li-left {
+      min-width: 0;
+    }
+
+    .lang-item .li-lang {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffdce6;
+    }
+
+    .lang-item .li-romaji {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-item .li-native {
+      font-family: "Noto Sans", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR",
+                   "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", "Noto Sans Bengali",
+                   "Noto Sans Tamil", "Noto Sans Sinhala", "Noto Sans Thai", "Noto Sans Lao",
+                   "Noto Sans Khmer", "Noto Sans Myanmar", "Noto Sans Georgian", "Noto Sans Armenian",
+                   "Noto Sans Ethiopic", "Noto Sans Gurmukhi", "Noto Sans Gujarati", system-ui, sans-serif;
+      font-size: 14px;
+      color: #ff99b4;
+      flex-shrink: 0;
+      max-width: 48%;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: max(54px, calc(env(safe-area-inset-bottom) + 46px));
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(34, 9, 22, 0.94);
+      border: 1px solid rgba(255, 128, 160, 0.55);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="brand-badge" id="brandBadge">144 ngôn ngữ · TPhun</div>
+
+  <div class="toolbar">
+    <button class="btn" id="btnReplay" title="Xem lại từ đầu (R)">↻ Xem lại</button>
+    <button class="btn btn-icon" id="btnPause" title="Tạm dừng / Tiếp tục (Space)">⏸</button>
+    <button class="btn" id="btnMusic" title="Bật / tắt nhạc nền">♪ Nhạc</button>
+    <button class="btn" id="btnCustomize" title="Tùy chỉnh & danh sách ngôn ngữ">✎ Tùy chỉnh</button>
+  </div>
+
+  <div class="hint" id="hint">Rê chuột hoặc chạm vào từng dòng chữ để xem ngôn ngữ • Phím R xem lại</div>
+
+  <div class="tooltip" id="tooltip" aria-hidden="true">
+    <div class="tt-lang" id="ttLang"></div>
+    <div class="tt-native" id="ttNative"></div>
+    <div class="tt-romaji" id="ttRomaji"></div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="Tùy chỉnh">
+    <div class="drawer-header">
+      <div class="drawer-title">❤ Tùy chỉnh trái tim</div>
+      <button class="btn btn-icon" id="btnCloseDrawer" title="Đóng (Esc)">×</button>
+    </div>
+
+    <div class="drawer-scroll">
+      <div class="field">
+        <label for="centerNameInput">Chữ ở chính giữa</label>
+        <input class="text-input" id="centerNameInput" type="text" maxlength="24" placeholder="TPhun" />
+      </div>
+
+      <div class="field">
+        <label>Kiểu hiển thị ngôn ngữ</label>
+        <div class="seg" id="modeSeg">
+          <button data-val="native" class="active">Bản ngữ</button>
+          <button data-val="romaji">Phiên âm</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Font chữ ở giữa</label>
+        <div class="seg" id="cfontSeg">
+          <button data-val="script" class="active">Chữ ký mềm mại</button>
+          <button data-val="modern">Hiện đại nổi bật</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tông màu phát sáng</label>
+        <div class="seg three" id="themeSeg">
+          <button data-val="crimson" class="active">Đỏ hồng</button>
+          <button data-val="blush">Hồng phấn</button>
+          <button data-val="gold">Vàng ấm</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <span>Nhịp đập trái tim</span>
+          <label class="switch">
+            <input type="checkbox" id="toggleBeat" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>Hạt sáng lung linh</span>
+          <label class="switch">
+            <input type="checkbox" id="toggleSparkles" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="share-box">
+        <button class="btn btn-primary" id="btnCopyShare">Sao chép link chia sẻ</button>
+        <div class="share-note" id="shareNote">
+          Lưu sẵn tên ở giữa, chế độ chữ và tông màu trên URL (?name=...&amp;mode=...&amp;theme=...).
+        </div>
+      </div>
+
+      <div class="lang-list-wrap">
+        <label for="langSearch">
+          Danh sách ngôn ngữ <span class="lang-count" id="langCount">144/144</span>
+        </label>
+        <input class="text-input" id="langSearch" type="search" placeholder="Tìm tiếng Nhật, Pháp, Ả Rập, Việt..." />
+        <div class="lang-list" id="langList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // 144 cách nói "Anh yêu em / I love you" bằng 144 ngôn ngữ khác nhau
+      const PHRASES = [{"l": "Tiếng Việt", "n": "Anh yêu em", "r": "Anh yêu em", "rtl": false}, {"l": "Tiếng Anh", "n": "I love you", "r": "I love you", "rtl": false}, {"l": "Tiếng Pháp", "n": "Je t'aime", "r": "Je t'aime", "rtl": false}, {"l": "Tiếng Tây Ban Nha", "n": "Te amo", "r": "Te amo", "rtl": false}, {"l": "Tiếng Ý", "n": "Ti amo", "r": "Ti amo", "rtl": false}, {"l": "Tiếng Đức", "n": "Ich liebe dich", "r": "Ich liebe dich", "rtl": false}, {"l": "Tiếng Bồ Đào Nha", "n": "Eu te amo", "r": "Eu te amo", "rtl": false}, {"l": "Tiếng Hà Lan", "n": "Ik hou van jou", "r": "Ik hou van jou", "rtl": false}, {"l": "Tiếng Nhật", "n": "愛してる", "r": "Aishiteru", "rtl": false}, {"l": "Tiếng Hàn", "n": "사랑해", "r": "Saranghae", "rtl": false}, {"l": "Tiếng Trung (Giản thể)", "n": "我爱你", "r": "Wǒ ài nǐ", "rtl": false}, {"l": "Tiếng Quảng Đông", "n": "我愛你", "r": "Ngo oi nei", "rtl": false}, {"l": "Tiếng Phúc Kiến", "n": "Góa ài lí", "r": "Góa ài lí", "rtl": false}, {"l": "Tiếng Khách Gia", "n": "Ngài oi ngì", "r": "Ngài oi ngì", "rtl": false}, {"l": "Tiếng Thái", "n": "รักเธอ", "r": "Rak thoe", "rtl": false}, {"l": "Tiếng Lào", "n": "ຂ້ອຍຮັກເຈົ້າ", "r": "Khoi hak chao", "rtl": false}, {"l": "Tiếng Khmer", "n": "បងស្រលាញ់អូន", "r": "Bong srolanh oun", "rtl": false}, {"l": "Tiếng Myanmar", "n": "မင်းကိုချစ်တယ်", "r": "Min ko chit tal", "rtl": false}, {"l": "Tiếng Indonesia", "n": "Aku cinta kamu", "r": "Aku cinta kamu", "rtl": false}, {"l": "Tiếng Mã Lai", "n": "Saya cinta kamu", "r": "Saya cinta kamu", "rtl": false}, {"l": "Tiếng Tagalog", "n": "Mahal kita", "r": "Mahal kita", "rtl": false}, {"l": "Tiếng Cebuano", "n": "Gihigugma tika", "r": "Gihigugma tika", "rtl": false}, {"l": "Tiếng Ilocano", "n": "Ay-ayaten ka", "r": "Ay-ayaten ka", "rtl": false}, {"l": "Tiếng Hiligaynon", "n": "Palangga ta ka", "r": "Palangga ta ka", "rtl": false}, {"l": "Tiếng Kapampangan", "n": "Kaluguran daka", "r": "Kaluguran daka", "rtl": false}, {"l": "Tiếng Bikol", "n": "Namomotan ta ka", "r": "Namomotan ta ka", "rtl": false}, {"l": "Tiếng Pangasinan", "n": "Inaro ta ka", "r": "Inaro ta ka", "rtl": false}, {"l": "Tiếng Java", "n": "Aku tresna kowe", "r": "Aku tresna kowe", "rtl": false}, {"l": "Tiếng Sunda", "n": "Abdi bogoh ka anjeun", "r": "Abdi bogoh ka anjeun", "rtl": false}, {"l": "Tiếng H'Mông", "n": "Kuv hlub koj", "r": "Kuv hlub koj", "rtl": false}, {"l": "Tiếng Nga", "n": "Я тебя люблю", "r": "Ya tebya lyublyu", "rtl": false}, {"l": "Tiếng Ukraine", "n": "Я тебе кохаю", "r": "Ya tebe kokhayu", "rtl": false}, {"l": "Tiếng Belarus", "n": "Я цябе кахаю", "r": "Ya tsyabe kakhayu", "rtl": false}, {"l": "Tiếng Ba Lan", "n": "Kocham cię", "r": "Kocham cię", "rtl": false}, {"l": "Tiếng Séc", "n": "Miluji tě", "r": "Miluji tě", "rtl": false}, {"l": "Tiếng Slovakia", "n": "Ľúbim ťa", "r": "Ľúbim ťa", "rtl": false}, {"l": "Tiếng Hungary", "n": "Szeretlek", "r": "Szeretlek", "rtl": false}, {"l": "Tiếng Romania", "n": "Te iubesc", "r": "Te iubesc", "rtl": false}, {"l": "Tiếng Bulgaria", "n": "Обичам те", "r": "Obicham te", "rtl": false}, {"l": "Tiếng Serbia", "n": "Волим те", "r": "Volim te", "rtl": false}, {"l": "Tiếng Slovenia", "n": "Ljubim te", "r": "Ljubim te", "rtl": false}, {"l": "Tiếng Macedonia", "n": "Те сакам", "r": "Te sakam", "rtl": false}, {"l": "Tiếng Albania", "n": "Të dua", "r": "Të dua", "rtl": false}, {"l": "Tiếng Hy Lạp", "n": "Σ' αγαπώ", "r": "S' agapo", "rtl": false}, {"l": "Tiếng Thổ Nhĩ Kỳ", "n": "Seni seviyorum", "r": "Seni seviyorum", "rtl": false}, {"l": "Tiếng Azerbaijan", "n": "Mən səni sevirəm", "r": "Mən səni sevirəm", "rtl": false}, {"l": "Tiếng Kazakhstan", "n": "Мен сені сүйемін", "r": "Men seni süyemin", "rtl": false}, {"l": "Tiếng Uzbekistan", "n": "Men seni sevaman", "r": "Men seni sevaman", "rtl": false}, {"l": "Tiếng Turkmenistan", "n": "Men seni söýýärin", "r": "Men seni söýýärin", "rtl": false}, {"l": "Tiếng Kyrgyzstan", "n": "Мен сени сүйөм", "r": "Men seni süyöm", "rtl": false}, {"l": "Tiếng Tatar", "n": "Мин сине яратам", "r": "Min sine yaratam", "rtl": false}, {"l": "Tiếng Mông Cổ", "n": "Би чамд хайртай", "r": "Bi chamd khairtai", "rtl": false}, {"l": "Tiếng Ả Rập", "n": "أحبك", "r": "Uhibbuki", "rtl": true}, {"l": "Tiếng Ba Tư", "n": "دوستت دارم", "r": "Dooset daram", "rtl": true}, {"l": "Tiếng Do Thái", "n": "אני אוהב אותך", "r": "Ani ohev otach", "rtl": true}, {"l": "Tiếng Yiddish", "n": "איך האָב דיך ליב", "r": "Ikh hob dikh lib", "rtl": true}, {"l": "Tiếng Kurd", "n": "Ez ji te hez dikim", "r": "Ez ji te hez dikim", "rtl": false}, {"l": "Tiếng Pashto", "n": "زه له تا سره مینه لرم", "r": "Za le ta sara meena laram", "rtl": true}, {"l": "Tiếng Hindi", "n": "मैं तुमसे प्यार करता हूँ", "r": "Main tumse pyaar karta hoon", "rtl": false}, {"l": "Tiếng Urdu", "n": "میں تم سے پیار کرتا ہوں", "r": "Main tum se pyar karta hoon", "rtl": true}, {"l": "Tiếng Bengali", "n": "আমি তোমায় ভালোবাসি", "r": "Ami tomay bhalobashi", "rtl": false}, {"l": "Tiếng Nepal", "n": "म तिमीलाई माया गर्छु", "r": "Ma timilai maya garchu", "rtl": false}, {"l": "Tiếng Punjab", "n": "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "r": "Main tainu pyaar karda", "rtl": false}, {"l": "Tiếng Gujarati", "n": "હું તને પ્રેમ કરું છું", "r": "Hu tane prem karu chu", "rtl": false}, {"l": "Tiếng Marathi", "n": "मी तुझ्यावर प्रेम करतो", "r": "Mi tujhyavar prem karto", "rtl": false}, {"l": "Tiếng Tamil", "n": "நான் உன்னை காதலிக்கிறேன்", "r": "Naan unnai kaadhalikkiren", "rtl": false}, {"l": "Tiếng Sinhala", "n": "මම ඔයාට ආදරෙයි", "r": "Mama oyaata aadarei", "rtl": false}, {"l": "Tiếng Gruzia", "n": "მიყვარხარ", "r": "Miq'varkhar", "rtl": false}, {"l": "Tiếng Armenia", "n": "Ես քեզ սիրում եմ", "r": "Yes k'ez sirum em", "rtl": false}, {"l": "Tiếng Thụy Điển", "n": "Jag älskar dig", "r": "Jag älskar dig", "rtl": false}, {"l": "Tiếng Na Uy", "n": "Jeg elsker deg", "r": "Jeg elsker deg", "rtl": false}, {"l": "Tiếng Đan Mạch", "n": "Jeg elsker dig", "r": "Jeg elsker dig", "rtl": false}, {"l": "Tiếng Phần Lan", "n": "Rakastan sinua", "r": "Rakastan sinua", "rtl": false}, {"l": "Tiếng Iceland", "n": "Ég elska þig", "r": "Ég elska þig", "rtl": false}, {"l": "Tiếng Faroe", "n": "Eg elski teg", "r": "Eg elski teg", "rtl": false}, {"l": "Tiếng Estonia", "n": "Ma armastan sind", "r": "Ma armastan sind", "rtl": false}, {"l": "Tiếng Latvia", "n": "Es tevi mīlu", "r": "Es tevi mīlu", "rtl": false}, {"l": "Tiếng Litva", "n": "Aš tave myliu", "r": "Aš tave myliu", "rtl": false}, {"l": "Tiếng Ireland", "n": "Tá grá agam duit", "r": "Tá grá agam duit", "rtl": false}, {"l": "Tiếng Gael Scotland", "n": "Tha gaol agam ort", "r": "Tha gaol agam ort", "rtl": false}, {"l": "Tiếng Wales", "n": "Rwy'n dy garu di", "r": "Rwy'n dy garu di", "rtl": false}, {"l": "Tiếng Breton", "n": "Da garout a ran", "r": "Da garout a ran", "rtl": false}, {"l": "Tiếng Cornwall", "n": "My a'th kar", "r": "My a'th kar", "rtl": false}, {"l": "Tiếng Manx", "n": "Ta graih aym ort", "r": "Ta graih aym ort", "rtl": false}, {"l": "Tiếng Scots", "n": "A luve ye", "r": "A luve ye", "rtl": false}, {"l": "Tiếng Luxembourg", "n": "Ech hunn dech gär", "r": "Ech hunn dech gär", "rtl": false}, {"l": "Tiếng Frisia", "n": "Ik hâld fan dy", "r": "Ik hâld fan dy", "rtl": false}, {"l": "Tiếng Catalan", "n": "T'estimo", "r": "T'estimo", "rtl": false}, {"l": "Tiếng Basque", "n": "Maite zaitut", "r": "Maite zaitut", "rtl": false}, {"l": "Tiếng Galicia", "n": "Ámote", "r": "Ámote", "rtl": false}, {"l": "Tiếng Asturias", "n": "Quiérote", "r": "Quiérote", "rtl": false}, {"l": "Tiếng Aragon", "n": "T'aimo", "r": "T'aimo", "rtl": false}, {"l": "Tiếng Occitan", "n": "T'aimi", "r": "T'aimi", "rtl": false}, {"l": "Tiếng Napoli", "n": "Te voglio bene", "r": "Te voglio bene", "rtl": false}, {"l": "Tiếng Sicilia", "n": "Ti vogghiu beni", "r": "Ti vogghiu beni", "rtl": false}, {"l": "Tiếng Veneto", "n": "Te vojo ben", "r": "Te vojo ben", "rtl": false}, {"l": "Tiếng Corsica", "n": "T'amu", "r": "T'amu", "rtl": false}, {"l": "Tiếng Romansh", "n": "Jau t'am", "r": "Jau t'am", "rtl": false}, {"l": "Tiếng Malta", "n": "Inħobbok", "r": "Inħobbok", "rtl": false}, {"l": "Tiếng Ladino", "n": "Te kero", "r": "Te kero", "rtl": false}, {"l": "Tiếng Latinh", "n": "Ego te amo", "r": "Ego te amo", "rtl": false}, {"l": "Tiếng Esperanto", "n": "Mi amas vin", "r": "Mi amas vin", "rtl": false}, {"l": "Tiếng Swahili", "n": "Nakupenda", "r": "Nakupenda", "rtl": false}, {"l": "Tiếng Zulu", "n": "Ngiyakuthanda", "r": "Ngiyakuthanda", "rtl": false}, {"l": "Tiếng Xhosa", "n": "Ndiyakuthanda", "r": "Ndiyakuthanda", "rtl": false}, {"l": "Tiếng Afrikaans", "n": "Ek het jou lief", "r": "Ek het jou lief", "rtl": false}, {"l": "Tiếng Hausa", "n": "Ina son ki", "r": "Ina son ki", "rtl": false}, {"l": "Tiếng Yoruba", "n": "Mo nifẹ rẹ", "r": "Mo nifẹ rẹ", "rtl": false}, {"l": "Tiếng Igbo", "n": "A hụrụ m gị n'anya", "r": "A hụrụ m gị n'anya", "rtl": false}, {"l": "Tiếng Amharic", "n": "አፈቅርሻለሁ", "r": "Afek'irishalehu", "rtl": false}, {"l": "Tiếng Somali", "n": "Waan ku jeclahay", "r": "Waan ku jeclahay", "rtl": false}, {"l": "Tiếng Oromo", "n": "Sin jaaladha", "r": "Sin jaaladha", "rtl": false}, {"l": "Tiếng Malagasy", "n": "Tiako ianao", "r": "Tiako ianao", "rtl": false}, {"l": "Tiếng Shona", "n": "Ndinokuda", "r": "Ndinokuda", "rtl": false}, {"l": "Tiếng Chichewa", "n": "Ndimakukonda", "r": "Ndimakukonda", "rtl": false}, {"l": "Tiếng Kinyarwanda", "n": "Ndagukunda", "r": "Ndagukunda", "rtl": false}, {"l": "Tiếng Luganda", "n": "Nkwagala", "r": "Nkwagala", "rtl": false}, {"l": "Tiếng Sesotho", "n": "Ke a u rata", "r": "Ke a u rata", "rtl": false}, {"l": "Tiếng Setswana", "n": "Ke a go rata", "r": "Ke a go rata", "rtl": false}, {"l": "Tiếng Wolof", "n": "Dama la bëgg", "r": "Dama la bëgg", "rtl": false}, {"l": "Tiếng Lingala", "n": "Nalingi yo", "r": "Nalingi yo", "rtl": false}, {"l": "Tiếng Akan (Twi)", "n": "Me dɔ wo", "r": "Me dɔ wo", "rtl": false}, {"l": "Tiếng Ewe", "n": "Melɔ̃ wò", "r": "Melɔ̃ wò", "rtl": false}, {"l": "Tiếng Hawaii", "n": "Aloha au iā ʻoe", "r": "Aloha au ia oe", "rtl": false}, {"l": "Tiếng Maori", "n": "Aroha ahau ki a koe", "r": "Aroha ahau ki a koe", "rtl": false}, {"l": "Tiếng Samoa", "n": "Ou te alofa ia te oe", "r": "Ou te alofa ia te oe", "rtl": false}, {"l": "Tiếng Fiji", "n": "Au lomani iko", "r": "Au lomani iko", "rtl": false}, {"l": "Tiếng Tonga", "n": "ʻOku ou ʻofa atu", "r": "Oku ou ofa atu", "rtl": false}, {"l": "Tiếng Tahiti", "n": "Ua here vau ia oe", "r": "Ua here vau ia oe", "rtl": false}, {"l": "Tiếng Chamorro", "n": "Hu guaiya hao", "r": "Hu guaiya hao", "rtl": false}, {"l": "Tiếng Tetum", "n": "Ha'u hadomi ó", "r": "Ha'u hadomi ó", "rtl": false}, {"l": "Tiếng Tok Pisin", "n": "Mi lavim yu", "r": "Mi lavim yu", "rtl": false}, {"l": "Tiếng Haiti", "n": "Mwen renmen ou", "r": "Mwen renmen ou", "rtl": false}, {"l": "Tiếng Papiamento", "n": "Mi stima bo", "r": "Mi stima bo", "rtl": false}, {"l": "Tiếng Guarani", "n": "Rohayhu", "r": "Rohayhu", "rtl": false}, {"l": "Tiếng Quechua", "n": "Kuyayki", "r": "Kuyayki", "rtl": false}, {"l": "Tiếng Nahuatl", "n": "Nimitztlazohtla", "r": "Nimitztlazohtla", "rtl": false}, {"l": "Tiếng Maya", "n": "In yaakumech", "r": "In yaakumech", "rtl": false}, {"l": "Tiếng Greenland", "n": "Asavakkit", "r": "Asavakkit", "rtl": false}, {"l": "Tiếng Inuktitut", "n": "Nagligivagit", "r": "Nagligivagit", "rtl": false}, {"l": "Tiếng Bắc Sami", "n": "Mun ráhkistan du", "r": "Mun ráhkistan du", "rtl": false}, {"l": "Tiếng Tajikistan", "n": "Ман туро дӯст медорам", "r": "Man turo dūst medoram", "rtl": false}, {"l": "Tiếng Bashkir", "n": "Мин һине яратам", "r": "Min hine yaratam", "rtl": false}, {"l": "Tiếng Yakut", "n": "Мин эйигин таптыыбын", "r": "Min eyigin taptyybyn", "rtl": false}];
+
+      const THEMES = {
+        crimson: {
+          label: "Đỏ hồng",
+          accent: "#ff4d79",
+          accentSoft: "#ff9bb5",
+          glowCore: "rgba(255, 42, 92, 0.24)",
+          glowOuter: "rgba(130, 8, 42, 0.14)",
+          centerFill: "#fff8fa",
+          centerGlow: "#ff3366",
+          centerGlow2: "#ff88aa",
+          palette: ["#ff1744", "#ff2d55", "#ff4778", "#ff628c", "#ff7ea1", "#e11d48", "#fb3b6e"],
+          sparkleColors: ["#ff6b93", "#ff2d55", "#ffd1de", "#ff8fab"]
+        },
+        blush: {
+          label: "Hồng phấn",
+          accent: "#ff85b3",
+          accentSoft: "#ffc2da",
+          glowCore: "rgba(255, 118, 172, 0.23)",
+          glowOuter: "rgba(148, 36, 92, 0.14)",
+          centerFill: "#fffafd",
+          centerGlow: "#ff66a8",
+          centerGlow2: "#ffb5d5",
+          palette: ["#ff5c9c", "#ff79b0", "#ff94c2", "#ffadd0", "#f472b6", "#fb7185", "#ffa3c7"],
+          sparkleColors: ["#ffc2dc", "#ff85b3", "#fff0f6", "#f9a8d4"]
+        },
+        gold: {
+          label: "Vàng ấm",
+          accent: "#ffaa5c",
+          accentSoft: "#ffd7a8",
+          glowCore: "rgba(255, 148, 66, 0.21)",
+          glowOuter: "rgba(136, 52, 16, 0.14)",
+          centerFill: "#fffbf3",
+          centerGlow: "#ff8e3c",
+          centerGlow2: "#ffd18c",
+          palette: ["#ff6d3f", "#ff8a4c", "#ffa65c", "#ffc074", "#ff9e7d", "#f97316", "#ffb86c"],
+          sparkleColors: ["#ffd9a0", "#ff9e58", "#fff5e4", "#ff7e67"]
+        }
+      };
+
+      const FONT_STACK = `"Noto Sans", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR",
+        "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", "Noto Sans Bengali",
+        "Noto Sans Tamil", "Noto Sans Sinhala", "Noto Sans Thai", "Noto Sans Lao",
+        "Noto Sans Khmer", "Noto Sans Myanmar", "Noto Sans Georgian", "Noto Sans Armenian",
+        "Noto Sans Ethiopic", "Noto Sans Gurmukhi", "Noto Sans Gujarati", "Quicksand", system-ui, sans-serif`;
+
+      // Read URL params
+      const params = new URLSearchParams(window.location.search);
+      const rawName = (params.get("name") || "").trim().slice(0, 24);
+      const state = {
+        centerName: rawName || "TPhun",
+        mode: params.get("mode") === "romaji" ? "romaji" : "native",
+        cfont: params.get("cfont") === "modern" ? "modern" : "script",
+        theme: THEMES[params.get("theme")] ? params.get("theme") : "crimson",
+        heartbeat: true,
+        sparkles: true,
+        paused: false,
+        hoveredIdx: -1,
+        spotlightIdx: -1,
+        spotlightUntil: 0,
+        lastFontReady: false
+      };
+
+      // DOM refs
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const brandBadge = document.getElementById("brandBadge");
+      const hintEl = document.getElementById("hint");
+      const btnReplay = document.getElementById("btnReplay");
+      const btnPause = document.getElementById("btnPause");
+      const btnMusic = document.getElementById("btnMusic");
+      const btnCustomize = document.getElementById("btnCustomize");
+      const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const drawer = document.getElementById("drawer");
+      const centerNameInput = document.getElementById("centerNameInput");
+      const modeSeg = document.getElementById("modeSeg");
+      const cfontSeg = document.getElementById("cfontSeg");
+      const themeSeg = document.getElementById("themeSeg");
+      const toggleBeat = document.getElementById("toggleBeat");
+      const toggleSparkles = document.getElementById("toggleSparkles");
+      const btnCopyShare = document.getElementById("btnCopyShare");
+      const shareNote = document.getElementById("shareNote");
+      const langSearch = document.getElementById("langSearch");
+      const langCount = document.getElementById("langCount");
+      const langList = document.getElementById("langList");
+      const tooltip = document.getElementById("tooltip");
+      const ttLang = document.getElementById("ttLang");
+      const ttNative = document.getElementById("ttNative");
+      const ttRomaji = document.getElementById("ttRomaji");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+      }
+
+      // Deterministic PRNG for organic balanced mix
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Build parametric heart boundary once
+      const HEART_SAMPLES = 720;
+      const heartPts = [];
+      let rawMinY = Infinity, rawMaxY = -Infinity, rawMaxX = 0;
+      for (let i = 0; i < HEART_SAMPLES; i++) {
+        const t = (Math.PI * 2 * i) / HEART_SAMPLES;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        heartPts.push({ x, y });
+        if (y < rawMinY) rawMinY = y;
+        if (y > rawMaxY) rawMaxY = y;
+        if (Math.abs(x) > rawMaxX) rawMaxX = Math.abs(x);
+      }
+      const rawHeight = rawMaxY - rawMinY;
+      const rawMidY = (rawMinY + rawMaxY) / 2;
+      const CUT_RAW_CY = 1.3;
+
+      function getHeartIntervals(yRaw) {
+        const xs = [];
+        for (let i = 0; i < HEART_SAMPLES; i++) {
+          const p1 = heartPts[i];
+          const p2 = heartPts[(i + 1) % HEART_SAMPLES];
+          if ((p1.y <= yRaw && p2.y > yRaw) || (p2.y <= yRaw && p1.y > yRaw)) {
+            const frac = (yRaw - p1.y) / (p2.y - p1.y);
+            xs.push(p1.x + frac * (p2.x - p1.x));
+          }
+        }
+        xs.sort((a, b) => a - b);
+        const out = [];
+        for (let j = 0; j + 1 < xs.length; j += 2) {
+          out.push([xs[j], xs[j + 1]]);
+        }
+        return out;
+      }
+
+      // Precompute 3D Fibonacci sphere coordinates for every phrase
+      const sphereNodes = PHRASES.map((_, i) => {
+        const k = i + 0.5;
+        const phi = Math.acos(1 - (2 * k) / PHRASES.length);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * k;
+        return {
+          x: Math.sin(phi) * Math.cos(theta),
+          y: Math.cos(phi),
+          z: Math.sin(phi) * Math.sin(theta)
+        };
+      });
+
+      // Deterministic visual mix of phrase indices (keeping Việt, Anh, Nhật, Hàn, Pháp near mid-center)
+      const rngOrder = mulberry32(20261222);
+      const prioritySet = new Set([0, 1, 2, 8, 9, 10]); // VI, EN, FR, JP, KO, ZH
+      const mixedOrder = [];
+      const restOrder = [];
+      for (let i = 0; i < PHRASES.length; i++) {
+        if (prioritySet.has(i)) mixedOrder.push(i);
+        else restOrder.push(i);
+      }
+      for (let i = restOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(rngOrder() * (i + 1));
+        const tmp = restOrder[i];
+        restOrder[i] = restOrder[j];
+        restOrder[j] = tmp;
+      }
+      // Interleave priorities nicely into the middle pool
+      const packedOrder = [
+        ...restOrder.slice(0, 38),
+        0, 1, 8,
+        ...restOrder.slice(38, 62),
+        9, 2, 10,
+        ...restOrder.slice(62)
+      ];
+
+      // Ambient sparkles & burst particles
+      let bgSparkles = [];
+      let burstParticles = [];
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function initSparkles() {
+        bgSparkles = [];
+        const count = Math.min(64, Math.max(28, Math.floor((viewW * viewH) / 18000)));
+        const theme = THEMES[state.theme];
+        for (let i = 0; i < count; i++) {
+          bgSparkles.push({
+            x: Math.random() * viewW,
+            y: Math.random() * viewH,
+            r: 0.7 + Math.random() * 1.9,
+            vy: -7 - Math.random() * 16,
+            vx: (Math.random() - 0.5) * 8,
+            phase: Math.random() * Math.PI * 2,
+            twinkle: 1.2 + Math.random() * 2.2,
+            color: theme.sparkleColors[i % theme.sparkleColors.length]
+          });
+        }
+      }
+
+      function spawnBurst(x, y, count = 16) {
+        const theme = THEMES[state.theme];
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const spd = 48 + Math.random() * 125;
+          burstParticles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 12,
+            life: 0,
+            maxLife: 0.65 + Math.random() * 0.45,
+            size: 1.4 + Math.random() * 2.6,
+            color: theme.sparkleColors[i % theme.sparkleColors.length]
+          });
+        }
+      }
+
+      // Layout state
+      let layout = {
+        cx: 0,
+        cy: 0,
+        heartW: 0,
+        heartH: 0,
+        scaleX: 1,
+        scaleY: 1,
+        fontSize: 12,
+        centerFs: 42,
+        centerX: 0,
+        centerY: 0,
+        items: [],
+        centerSprite: null
+      };
+
+      const measureCanvas = document.createElement("canvas");
+      const measureCtx = measureCanvas.getContext("2d");
+
+      function phraseFont(fs) {
+        return `500 ${fs.toFixed(2)}px ${FONT_STACK}`;
+      }
+
+      function centerFont(fs) {
+        if (state.cfont === "script") {
+          return `700 ${fs.toFixed(2)}px "Dancing Script", "Quicksand", cursive, sans-serif`;
+        }
+        return `700 ${fs.toFixed(2)}px "Quicksand", "Noto Sans", system-ui, sans-serif`;
+      }
+
+      function getPhraseText(p) {
+        return state.mode === "romaji" ? p.r : p.n;
+      }
+
+      function tryPack(fontSize, scaleX, scaleY, cutRxPx, cutRyPx, measureCache) {
+        const lineH = fontSize * 1.36;
+        const minGap = fontSize * 0.56;
+        const yTop = rawMinY * scaleY + lineH * 0.62;
+        const yBot = rawMaxY * scaleY - lineH * 0.56;
+        const nRows = Math.floor((yBot - yTop) / lineH) + 1;
+        if (nRows < 10) return null;
+
+        const segs = [];
+        const cutRyRaw = cutRyPx / scaleY;
+        const cutRxRaw = cutRxPx / scaleX;
+
+        for (let r = 0; r < nRows; r++) {
+          const yPx = yTop + r * lineH;
+          const yRaw = yPx / scaleY;
+          const rawIvs = getHeartIntervals(yRaw);
+          for (const [lRaw, rRaw] of rawIvs) {
+            const lPx = lRaw * scaleX + fontSize * 0.15;
+            const rPx = rRaw * scaleX - fontSize * 0.15;
+            if (rPx - lPx < fontSize * 1.4) continue;
+            const dy = yRaw - CUT_RAW_CY;
+            if (Math.abs(dy) < cutRyRaw) {
+              const hx = cutRxRaw * Math.sqrt(Math.max(0, 1 - (dy / cutRyRaw) ** 2));
+              const hl = -hx * scaleX;
+              const hr = hx * scaleX;
+              if (hr <= lPx || hl >= rPx) {
+                segs.push({ r, y: yPx, yRaw, l: lPx, rr: rPx });
+              } else {
+                if (hl - lPx > fontSize * 1.5) segs.push({ r, y: yPx, yRaw, l: lPx, rr: Math.min(hl, rPx) });
+                if (rPx - hr > fontSize * 1.5) segs.push({ r, y: yPx, yRaw, l: Math.max(hr, lPx), rr: rPx });
+              }
+            } else {
+              segs.push({ r, y: yPx, yRaw, l: lPx, rr: rPx });
+            }
+          }
+        }
+
+        const scaleW = fontSize / 16.0;
+        const widths = measureCache.map((w) => w * scaleW);
+        const remaining = packedOrder.slice();
+        const placed = [];
+
+        // Pack row-by-row from top to bottom
+        for (let si = 0; si < segs.length && remaining.length > 0; si++) {
+          const seg = segs[si];
+          const segW = seg.rr - seg.l;
+          let avail = segW;
+          const rowItems = [];
+
+          while (remaining.length > 0) {
+            const needGap = rowItems.length > 0 ? minGap : 0;
+            // Pick first fitting phrase from mixed pool; if narrow tail, pick best short fit
+            let pickPos = -1;
+            const maxScan = avail < fontSize * 7.5 ? remaining.length : Math.min(remaining.length, 48);
+            for (let k = 0; k < maxScan; k++) {
+              const idx = remaining[k];
+              if (widths[idx] + needGap <= avail) {
+                pickPos = k;
+                break;
+              }
+            }
+            if (pickPos === -1 && maxScan < remaining.length) {
+              for (let k = maxScan; k < remaining.length; k++) {
+                const idx = remaining[k];
+                if (widths[idx] + needGap <= avail) {
+                  pickPos = k;
+                  break;
+                }
+              }
+            }
+            if (pickPos === -1) break;
+            const itemIdx = remaining.splice(pickPos, 1)[0];
+            const w = widths[itemIdx];
+            rowItems.push({ idx: itemIdx, w });
+            avail -= w + needGap;
+          }
+
+          if (rowItems.length === 0) continue;
+
+          // Distribute items cleanly across the segment to sharpen the heart silhouette
+          const totalWordW = rowItems.reduce((acc, it) => acc + it.w, 0);
+          const slack = segW - totalWordW;
+          if (rowItems.length === 1) {
+            const it = rowItems[0];
+            placed.push({
+              idx: it.idx,
+              hx: (seg.l + seg.rr) * 0.5,
+              hy: seg.y,
+              w: it.w,
+              h: fontSize * 1.18,
+              row: seg.r,
+              normY: (seg.yRaw - rawMinY) / rawHeight
+            });
+          } else {
+            const maxNiceGap = fontSize * 1.85;
+            const naturalGap = slack / (rowItems.length - 1);
+            const gap = Math.min(naturalGap, maxNiceGap);
+            const usedW = totalWordW + gap * (rowItems.length - 1);
+            let cursor = seg.l + (segW - usedW) * 0.5;
+            for (const it of rowItems) {
+              placed.push({
+                idx: it.idx,
+                hx: cursor + it.w * 0.5,
+                hy: seg.y,
+                w: it.w,
+                h: fontSize * 1.18,
+                row: seg.r,
+                normY: (seg.yRaw - rawMinY) / rawHeight
+              });
+              cursor += it.w + gap;
+            }
+          }
+        }
+
+        if (remaining.length > 0) return null;
+        return placed;
+      }
+
+      function makePhraseSprite(text, rtl, fs, color, glowColor) {
+        measureCtx.font = phraseFont(fs);
+        measureCtx.direction = rtl ? "rtl" : "ltr";
+        const m = measureCtx.measureText(text);
+        const textW = Math.ceil(m.width) + 4;
+        const textH = Math.ceil(fs * 1.5);
+        const pad = Math.ceil(fs * 0.95);
+        const w = textW + pad * 2;
+        const h = textH + pad * 2;
+
+        const c = document.createElement("canvas");
+        c.width = Math.ceil(w * dpr);
+        c.height = Math.ceil(h * dpr);
+        const g = c.getContext("2d");
+        g.scale(dpr, dpr);
+        g.font = phraseFont(fs);
+        g.direction = rtl ? "rtl" : "ltr";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+
+        const mx = w * 0.5;
+        const my = h * 0.5;
+
+        // Wide neon bloom
+        g.save();
+        g.shadowColor = glowColor;
+        g.shadowBlur = fs * 0.92;
+        g.fillStyle = glowColor;
+        g.globalAlpha = 0.65;
+        g.fillText(text, mx, my);
+        g.restore();
+
+        // Tight inner glow
+        g.save();
+        g.shadowColor = color;
+        g.shadowBlur = fs * 0.34;
+        g.fillStyle = color;
+        g.fillText(text, mx, my);
+        g.restore();
+
+        // Crisp core letterforms
+        g.fillStyle = color;
+        g.fillText(text, mx, my);
+
+        return { canvas: c, w, h, textW, textH };
+      }
+
+      function makeCenterSprite(text, fs, theme) {
+        measureCtx.font = centerFont(fs);
+        measureCtx.direction = "ltr";
+        const wRaw = measureCtx.measureText(text).width;
+        const pad = Math.ceil(fs * 0.72);
+        const w = Math.ceil(wRaw) + pad * 2;
+        const h = Math.ceil(fs * 1.45) + pad * 2;
+        const c = document.createElement("canvas");
+        c.width = Math.ceil(w * dpr);
+        c.height = Math.ceil(h * dpr);
+        const g = c.getContext("2d");
+        g.scale(dpr, dpr);
+        g.font = centerFont(fs);
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        const mx = w * 0.5;
+        const my = h * 0.5;
+
+        g.save();
+        g.shadowColor = theme.centerGlow;
+        g.shadowBlur = fs * 0.65;
+        g.fillStyle = theme.centerGlow;
+        g.fillText(text, mx, my);
+        g.restore();
+
+        g.save();
+        g.shadowColor = theme.centerGlow2;
+        g.shadowBlur = fs * 0.25;
+        g.fillStyle = theme.centerFill;
+        g.fillText(text, mx, my);
+        g.restore();
+
+        g.fillStyle = theme.centerFill;
+        g.fillText(text, mx, my);
+
+        return { canvas: c, w, h };
+      }
+
+      function buildLayout() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        canvas.style.width = `${viewW}px`;
+        canvas.style.height = `${viewH}px`;
+
+        const isMobile = viewW < 640;
+        const maxHeartH = viewH * (isMobile ? 0.68 : 0.80);
+        const maxHeartW = viewW * (isMobile ? 0.94 : 0.84);
+        const rawAspect = (rawMaxX * 2 * 1.07) / rawHeight;
+
+        let heartH = maxHeartH;
+        let heartW = heartH * rawAspect;
+        if (heartW > maxHeartW) {
+          heartW = maxHeartW;
+          heartH = heartW / rawAspect;
+        }
+
+        const scaleY = heartH / rawHeight;
+        const scaleX = heartW / (rawMaxX * 2);
+        const cx = viewW * 0.5;
+        const cy = viewH * 0.51 - rawMidY * scaleY;
+
+        // Center text sizing with dynamic oval cutout
+        const label = state.centerName || "TPhun";
+        let centerFs = Math.max(22, Math.min(70, heartH * (state.cfont === "script" ? 0.145 : 0.115)));
+        measureCtx.font = centerFont(centerFs);
+        let centerW = measureCtx.measureText(label).width;
+        const maxCenterW = heartW * 0.44;
+        if (centerW > maxCenterW && centerW > 0) {
+          centerFs *= maxCenterW / centerW;
+          measureCtx.font = centerFont(centerFs);
+          centerW = measureCtx.measureText(label).width;
+        }
+
+        const cutRxPx = Math.min(heartW * 0.30, Math.max(heartW * 0.145, centerW * 0.57 + 16));
+        const cutRyPx = Math.min(heartH * 0.145, Math.max(heartH * 0.088, centerFs * 0.68 + 10));
+
+        // Measure all 144 texts at 16px base
+        measureCtx.font = phraseFont(16);
+        const baseWidths = PHRASES.map((p) => {
+          measureCtx.direction = p.rtl ? "rtl" : "ltr";
+          return measureCtx.measureText(getPhraseText(p)).width;
+        });
+
+        // Binary search the largest fontSize where all 144 fit cleanly
+        let lo = 4.6;
+        let hi = Math.min(18.5, heartH * 0.032);
+        let bestFs = lo;
+        let bestPlaced = null;
+        for (let iter = 0; iter < 22; iter++) {
+          const mid = (lo + hi) * 0.5;
+          const res = tryPack(mid, scaleX, scaleY, cutRxPx, cutRyPx, baseWidths);
+          if (res !== null) {
+            bestFs = mid;
+            bestPlaced = res;
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        if (!bestPlaced) {
+          bestPlaced = tryPack(4.2, scaleX, scaleY, cutRxPx * 0.85, cutRyPx * 0.85, baseWidths) || [];
+          bestFs = 4.2;
+        }
+
+        // Pre-render glowing text sprites for 60fps butter
+        const theme = THEMES[state.theme];
+        const items = bestPlaced.map((slot) => {
+          const p = PHRASES[slot.idx];
+          const text = getPhraseText(p);
+          // Blend rich crimson -> soft rose color along heart shape
+          const palIdx = (slot.idx * 7 + slot.row * 3) % theme.palette.length;
+          const color = theme.palette[palIdx];
+          const glow = theme.centerGlow;
+          const sprite = makePhraseSprite(text, p.rtl, bestFs, color, glow);
+          const normX = Math.max(-1, Math.min(1, slot.hx / (heartW * 0.5)));
+          const stagger = 0.0 + (slot.normY * 0.34) + Math.abs(normX) * 0.14;
+          return {
+            idx: slot.idx,
+            phrase: p,
+            text,
+            hx: slot.hx,
+            hy: slot.hy,
+            w: slot.w,
+            h: slot.h,
+            row: slot.row,
+            normX,
+            normY: slot.normY,
+            stagger,
+            sprite,
+            sphere: sphereNodes[slot.idx],
+            color
+          };
+        });
+
+        // Sort deterministically for clean draw order
+        items.sort((a, b) => a.idx - b.idx);
+
+        layout = {
+          cx,
+          cy,
+          heartW,
+          heartH,
+          scaleX,
+          scaleY,
+          fontSize: bestFs,
+          centerFs,
+          centerX: cx,
+          centerY: cy + CUT_RAW_CY * scaleY,
+          items,
+          centerSprite: makeCenterSprite(label, centerFs, theme)
+        };
+
+        brandBadge.textContent = `${PHRASES.length} ngôn ngữ · ${label}`;
+      }
+
+      // Animation helpers
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+      const easeInOutCubic = (x) => {
+        x = clamp01(x);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+
+      function heartbeatFactor(t) {
+        if (!state.heartbeat) return 1;
+        const cycle = 1.62;
+        const u = ((t - 4.6) % cycle + cycle) % cycle;
+        // Classic lub-dub pulse
+        const lub = Math.exp(-Math.pow((u - 0.14) / 0.068, 2)) * 0.044;
+        const dub = Math.exp(-Math.pow((u - 0.36) / 0.082, 2)) * 0.025;
+        return 1 + lub + dub;
+      }
+
+      // Render loop
+      let simTime = 0;
+      let lastTs = performance.now();
+      let renderedBoxes = [];
+
+      function replay() {
+        simTime = 0;
+        if (state.paused) {
+          state.paused = false;
+          btnPause.textContent = "⏸";
+          btnPause.classList.remove("active");
+        }
+        spawnBurst(layout.centerX, layout.centerY, 18);
+      }
+
+      function drawAmbientGlow(t, beat) {
+        const theme = THEMES[state.theme];
+        const intro = easeOutCubic(t / 1.2);
+        const radius = Math.max(layout.heartW, layout.heartH) * (0.58 + (beat - 1) * 2.2) * (0.45 + 0.55 * intro);
+
+        const grad = ctx.createRadialGradient(
+          layout.centerX, layout.centerY, 0,
+          layout.centerX, layout.centerY, Math.max(20, radius)
+        );
+        grad.addColorStop(0, theme.glowCore);
+        grad.addColorStop(0.45, theme.glowOuter);
+        grad.addColorStop(1, "rgba(3, 1, 3, 0)");
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+
+      function drawSparkles(dt, t) {
+        if (!state.sparkles) return;
+        const fade = easeOutCubic(t / 1.5);
+        for (const s of bgSparkles) {
+          if (!state.paused) {
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            if (s.y < -8) {
+              s.y = viewH + 8;
+              s.x = Math.random() * viewW;
+            }
+            if (s.x < -8) s.x = viewW + 8;
+            if (s.x > viewW + 8) s.x = -8;
+          }
+          const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * s.twinkle + s.phase));
+          ctx.globalAlpha = tw * 0.52 * fade;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Burst particles on click/replay
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const b = burstParticles[i];
+          if (!state.paused) {
+            b.life += dt;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            b.vx *= 0.96;
+            b.vy *= 0.96;
+          }
+          if (b.life >= b.maxLife) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+          const alpha = 1 - b.life / b.maxLife;
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.size * (0.5 + 0.5 * alpha), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        if (!state.paused) {
+          simTime += dt;
+        }
+        const t = simTime;
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Deep black canvas backdrop
+        ctx.fillStyle = "#030103";
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        const settled = t >= 4.6 ? 1 : easeInOutCubic((t - 3.6) / 1.0);
+        const beat = 1 + (heartbeatFactor(t) - 1) * settled;
+
+        drawAmbientGlow(t, beat);
+        drawSparkles(dt, t);
+
+        // Sphere rotation angle during burst/morph
+        const rotY = t * 0.72;
+        const rotX = 0.28 + Math.sin(t * 0.45) * 0.12;
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const sphereR = Math.min(layout.heartW, layout.heartH) * 0.42;
+        const fov = sphereR * 3.1;
+
+        const nowMs = performance.now();
+        const activeSpot = state.spotlightIdx >= 0 && nowMs < state.spotlightUntil ? state.spotlightIdx : -1;
+        const activeIdx = state.hoveredIdx >= 0 ? state.hoveredIdx : activeSpot;
+
+        const drawList = [];
+        for (const it of layout.items) {
+          // Stage 1: emerge into 3D sphere (0.35s -> 1.8s)
+          const emergeP = easeOutCubic((t - 0.35 - (it.idx % 18) * 0.045) / 1.15);
+          // Stage 2: morph smoothly from 3D sphere -> heart target (2.45s -> 4.55s)
+          const morphP = easeInOutCubic((t - 2.35 - it.stagger) / 1.45);
+
+          // 3D sphere projected coordinates
+          const sx0 = it.sphere.x * sphereR * emergeP;
+          const sy0 = it.sphere.y * sphereR * emergeP;
+          const sz0 = it.sphere.z * sphereR * emergeP;
+
+          const x1 = sx0 * cosY - sz0 * sinY;
+          const z1 = sx0 * sinY + sz0 * cosY;
+          const y2 = sy0 * cosX - z1 * sinX;
+          const z2 = sy0 * sinX + z1 * cosX;
+
+          const persp = fov / (fov + z2 + sphereR * 0.4);
+          const sx = layout.centerX + x1 * persp;
+          const sy = layout.centerY + y2 * persp;
+
+          // Target heart coordinates anchored with lub-dub beat around centerY
+          const tx = layout.cx + it.hx * beat;
+          const ty = layout.centerY + (layout.cy + it.hy - layout.centerY) * beat;
+
+          // Gentle arc lift during morph flight
+          const arc = Math.sin(morphP * Math.PI) * (it.idx % 2 === 0 ? -1 : 1) * 16;
+          const x = sx + (tx - sx) * morphP + arc * 0.45 * (1 - Math.abs(it.normX));
+          const y = sy + (ty - sy) * morphP + arc;
+
+          const sphereAlpha = Math.max(0.24, Math.min(1, 0.35 + 0.65 * (0.5 - z2 / (sphereR * 2))));
+          const shimmer = 0.85 + 0.15 * Math.sin(t * 2.1 - it.normY * 4.5 + it.normX * 2.4);
+          const alpha = emergeP * (sphereAlpha * (1 - morphP) + shimmer * morphP);
+
+          const baseScale = (0.58 + 0.56 * persp) * (1 - morphP) + (1.0 * beat) * morphP;
+          const isActive = it.idx === activeIdx;
+          const scale = isActive ? baseScale * 1.32 : baseScale;
+          const zOrder = isActive ? 9999 : (z2 * (1 - morphP) + morphP * 0);
+
+          drawList.push({ it, x, y, scale, alpha: isActive ? 1 : alpha, zOrder, isActive });
+        }
+
+        // Sort back-to-front during 3D sphere phase, highlight on top
+        drawList.sort((a, b) => a.zOrder - b.zOrder);
+
+        renderedBoxes = [];
+        for (const d of drawList) {
+          const { it, x, y, scale, alpha, isActive } = d;
+          if (alpha <= 0.02) continue;
+          const sp = it.sprite;
+          const dw = sp.w * scale;
+          const dh = sp.h * scale;
+
+          ctx.globalAlpha = Math.min(1, alpha);
+          ctx.drawImage(sp.canvas, x - dw * 0.5, y - dh * 0.5, dw, dh);
+
+          if (isActive) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            ctx.globalAlpha = 0.82 + 0.18 * Math.sin(t * 8);
+            ctx.drawImage(sp.canvas, x - dw * 0.5, y - dh * 0.5, dw, dh);
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 224, 234, 0.72)";
+            ctx.lineWidth = 1.2;
+            const bw = sp.textW * scale + 10;
+            const bh = sp.textH * scale + 4;
+            roundRect(ctx, x - bw * 0.5, y - bh * 0.5, bw, bh, bh * 0.5);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          renderedBoxes.push({
+            idx: it.idx,
+            phrase: it.phrase,
+            x,
+            y,
+            hw: (sp.textW * scale) * 0.5 + 4,
+            hh: (sp.textH * scale) * 0.5 + 4
+          });
+        }
+        ctx.globalAlpha = 1;
+
+        // Draw center name "TPhun" glowing clearly
+        const cIntro = easeOutCubic(t / 1.05);
+        if (layout.centerSprite && cIntro > 0.01) {
+          const cs = layout.centerSprite;
+          const cScale = (0.72 + 0.28 * cIntro) * (1 + (beat - 1) * 1.15);
+          const cw = cs.w * cScale;
+          const ch = cs.h * cScale;
+          ctx.globalAlpha = cIntro;
+          ctx.drawImage(cs.canvas, layout.centerX - cw * 0.5, layout.centerY - ch * 0.5, cw, ch);
+          ctx.globalAlpha = 1;
+        }
+
+        // Update spotlight tooltip position if active
+        if (activeSpot >= 0 && state.hoveredIdx < 0) {
+          const box = renderedBoxes.find((b) => b.idx === activeSpot);
+          if (box) positionTooltip(box.phrase, box.x, box.y - box.hh);
+        } else if (activeIdx < 0) {
+          tooltip.classList.remove("visible");
+        }
+
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      // Hit testing & tooltip
+      function hitTest(px, py) {
+        for (let i = renderedBoxes.length - 1; i >= 0; i--) {
+          const b = renderedBoxes[i];
+          if (Math.abs(px - b.x) <= b.hw && Math.abs(py - b.y) <= b.hh) {
+            return b;
+          }
+        }
+        return null;
+      }
+
+      function positionTooltip(phrase, anchorX, anchorY) {
+        ttLang.textContent = phrase.l;
+        ttNative.textContent = phrase.n;
+        ttNative.dir = phrase.rtl ? "rtl" : "ltr";
+        ttRomaji.textContent = phrase.r !== phrase.n ? `Phiên âm: ${phrase.r}` : "";
+        ttRomaji.style.display = phrase.r !== phrase.n ? "block" : "none";
+
+        const pad = 12;
+        const clampedX = Math.max(105, Math.min(viewW - 105, anchorX));
+        const clampedY = Math.max(92, Math.min(viewH - 20, anchorY - 8));
+        tooltip.style.left = `${clampedX}px`;
+        tooltip.style.top = `${clampedY}px`;
+        tooltip.classList.add("visible");
+        tooltip.setAttribute("aria-hidden", "false");
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const hit = hitTest(e.clientX, e.clientY);
+        if (hit) {
+          state.hoveredIdx = hit.idx;
+          canvas.style.cursor = "pointer";
+          positionTooltip(hit.phrase, hit.x, hit.y - hit.hh);
+        } else {
+          state.hoveredIdx = -1;
+          canvas.style.cursor = "default";
+          if (performance.now() >= state.spotlightUntil) {
+            tooltip.classList.remove("visible");
+          }
+        }
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        state.hoveredIdx = -1;
+        tooltip.classList.remove("visible");
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        const hit = hitTest(e.clientX, e.clientY);
+        spawnBurst(e.clientX, e.clientY, hit ? 14 : 18);
+        if (hit) {
+          state.spotlightIdx = hit.idx;
+          state.spotlightUntil = performance.now() + 4500;
+          positionTooltip(hit.phrase, hit.x, hit.y - hit.hh);
+          hintEl.style.opacity = "0.28";
+        } else {
+          state.spotlightIdx = -1;
+          tooltip.classList.remove("visible");
+        }
+      });
+
+      // Romantic Web Audio API music box / warm pad
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let masterGain = null;
+
+      function startMusic() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            showToast("Trình duyệt chưa hỗ trợ Web Audio");
+            return;
+          }
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.001;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(0.24, now, 0.35);
+        musicPlaying = true;
+        btnMusic.classList.add("active");
+        btnMusic.textContent = "♪ Tắt nhạc";
+
+        // Warm romantic arpeggio: Fmaj7 -> G6 -> Em7 -> Am7
+        const seq = [
+          [174.61, 220.00, 261.63, 329.63, 440.00, 329.63],
+          [196.00, 246.94, 293.66, 329.63, 493.88, 329.63],
+          [164.81, 196.00, 246.94, 293.66, 392.00, 293.66],
+          [220.00, 261.63, 329.63, 392.00, 523.25, 392.00]
+        ];
+        let chordIdx = 0;
+        let stepIdx = 0;
+
+        function playTone(freq, dur, vol) {
+          if (!audioCtx || !masterGain) return;
+          const t0 = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const sub = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+
+          filter.type = "lowpass";
+          filter.frequency.value = 1850;
+
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          sub.type = "triangle";
+          sub.frequency.value = freq * 2;
+
+          const subG = audioCtx.createGain();
+          subG.gain.value = 0.08;
+
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(vol, t0 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+          osc.connect(filter);
+          sub.connect(subG);
+          subG.connect(filter);
+          filter.connect(g);
+          g.connect(masterGain);
+
+          osc.start(t0);
+          sub.start(t0);
+          osc.stop(t0 + dur + 0.05);
+          sub.stop(t0 + dur + 0.05);
+        }
+
+        function tick() {
+          if (!musicPlaying) return;
+          const chord = seq[chordIdx];
+          if (stepIdx === 0) {
+            playTone(chord[0] * 0.5, 2.8, 0.22); // warm bass root
+          }
+          playTone(chord[stepIdx], 1.65, stepIdx === 4 ? 0.20 : 0.14);
+          stepIdx++;
+          if (stepIdx >= chord.length) {
+            stepIdx = 0;
+            chordIdx = (chordIdx + 1) % seq.length;
+          }
+          musicTimer = setTimeout(tick, 440);
+        }
+        tick();
+      }
+
+      function stopMusic() {
+        musicPlaying = false;
+        clearTimeout(musicTimer);
+        if (audioCtx && masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+        }
+        btnMusic.classList.remove("active");
+        btnMusic.textContent = "♪ Nhạc";
+      }
+
+      // Apply theme CSS vars
+      function applyThemeCSS() {
+        const th = THEMES[state.theme];
+        document.documentElement.style.setProperty("--accent", th.accent);
+        document.documentElement.style.setProperty("--accent-soft", th.accentSoft);
+      }
+
+      // Drawer & controls
+      function openDrawer() {
+        drawer.classList.add("open");
+        drawerBackdrop.classList.add("open");
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        drawerBackdrop.classList.remove("open");
+      }
+
+      function renderLangList(query = "") {
+        const q = query.trim().toLowerCase();
+        const filtered = PHRASES.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+          if (!q) return true;
+          return (
+            p.l.toLowerCase().includes(q) ||
+            p.n.toLowerCase().includes(q) ||
+            p.r.toLowerCase().includes(q)
+          );
+        });
+        langCount.textContent = `${filtered.length}/${PHRASES.length}`;
+        langList.innerHTML = "";
+        for (const { p, idx } of filtered) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lang-item" + (idx === state.spotlightIdx ? " selected" : "");
+          const left = document.createElement("div");
+          left.className = "li-left";
+          const langDiv = document.createElement("div");
+          langDiv.className = "li-lang";
+          langDiv.textContent = p.l;
+          const romDiv = document.createElement("div");
+          romDiv.className = "li-romaji";
+          romDiv.textContent = p.r !== p.n ? p.r : " ";
+          left.appendChild(langDiv);
+          if (p.r !== p.n) left.appendChild(romDiv);
+
+          const natDiv = document.createElement("div");
+          natDiv.className = "li-native";
+          natDiv.dir = p.rtl ? "rtl" : "ltr";
+          natDiv.textContent = p.n;
+
+          btn.appendChild(left);
+          btn.appendChild(natDiv);
+          btn.addEventListener("click", () => {
+            state.spotlightIdx = idx;
+            state.spotlightUntil = performance.now() + 6500;
+            simTime = Math.max(simTime, 4.7);
+            const found = renderedBoxes.find((b) => b.idx === idx);
+            if (found) {
+              spawnBurst(found.x, found.y, 16);
+              positionTooltip(p, found.x, found.y - found.hh);
+            }
+            closeDrawer();
+          });
+          langList.appendChild(btn);
+        }
+      }
+
+      // Sync UI controls with initial state
+      centerNameInput.value = state.centerName;
+      function syncSeg(segEl, val) {
+        segEl.querySelectorAll("button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.val === val);
+        });
+      }
+      syncSeg(modeSeg, state.mode);
+      syncSeg(cfontSeg, state.cfont);
+      syncSeg(themeSeg, state.theme);
+      applyThemeCSS();
+
+      if (window.location.protocol === "file:") {
+        shareNote.innerHTML =
+          'Đang mở file trực tiếp trên máy (<code>file://</code>). Để gửi link cho người khác mở được, hãy đưa file lên GitHub Pages hoặc Netlify trước rồi sao chép link.';
+      }
+
+      // Bind events
+      btnReplay.addEventListener("click", replay);
+      btnPause.addEventListener("click", () => {
+        state.paused = !state.paused;
+        btnPause.textContent = state.paused ? "▶" : "⏸";
+        btnPause.classList.toggle("active", state.paused);
+      });
+      btnMusic.addEventListener("click", () => {
+        if (musicPlaying) stopMusic();
+        else startMusic();
+      });
+      btnCustomize.addEventListener("click", openDrawer);
+      btnCloseDrawer.addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+
+      let inputDebounce = null;
+      centerNameInput.addEventListener("input", () => {
+        clearTimeout(inputDebounce);
+        inputDebounce = setTimeout(() => {
+          state.centerName = centerNameInput.value.trim().slice(0, 24) || "TPhun";
+          buildLayout();
+        }, 120);
+      });
+
+      modeSeg.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || b.dataset.val === state.mode) return;
+        state.mode = b.dataset.val;
+        syncSeg(modeSeg, state.mode);
+        buildLayout();
+      });
+
+      cfontSeg.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || b.dataset.val === state.cfont) return;
+        state.cfont = b.dataset.val;
+        syncSeg(cfontSeg, state.cfont);
+        buildLayout();
+      });
+
+      themeSeg.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || b.dataset.val === state.theme) return;
+        state.theme = b.dataset.val;
+        syncSeg(themeSeg, state.theme);
+        applyThemeCSS();
+        initSparkles();
+        buildLayout();
+      });
+
+      toggleBeat.addEventListener("change", () => {
+        state.heartbeat = toggleBeat.checked;
+      });
+      toggleSparkles.addEventListener("change", () => {
+        state.sparkles = toggleSparkles.checked;
+      });
+
+      langSearch.addEventListener("input", () => renderLangList(langSearch.value));
+
+      btnCopyShare.addEventListener("click", async () => {
+        const url = new URL(window.location.href);
+        url.search = "";
+        if (state.centerName && state.centerName !== "TPhun") {
+          url.searchParams.set("name", state.centerName);
+        }
+        if (state.mode !== "native") url.searchParams.set("mode", state.mode);
+        if (state.cfont !== "script") url.searchParams.set("cfont", state.cfont);
+        if (state.theme !== "crimson") url.searchParams.set("theme", state.theme);
+        const shareStr = url.toString();
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareStr);
+          } else {
+            throw new Error("fallback");
+          }
+          showToast("Đã sao chép link chia sẻ!");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = shareStr;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Đã sao chép link chia sẻ!");
+        }
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+          if (e.key === "Escape") {
+            e.target.blur();
+            closeDrawer();
+          }
+          return;
+        }
+        if (e.key === "r" || e.key === "R") {
+          replay();
+        } else if (e.key === " ") {
+          e.preventDefault();
+          state.paused = !state.paused;
+          btnPause.textContent = state.paused ? "▶" : "⏸";
+          btnPause.classList.toggle("active", state.paused);
+        } else if (e.key === "Escape") {
+          closeDrawer();
+        }
+      });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          initSparkles();
+          buildLayout();
+        }, 120);
+      });
+
+      // Boot immediately, then refine once webfonts settle
+      initSparkles();
+      buildLayout();
+      renderLangList();
+      requestAnimationFrame(render);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (!state.lastFontReady) {
+            state.lastFontReady = true;
+            buildLayout();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
